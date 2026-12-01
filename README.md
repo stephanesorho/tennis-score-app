@@ -2,7 +2,7 @@
 
 Keep the score of a tennis match point by point, on a phone courtside or on a laptop.
 
-[Live app](https://tennis-score-app-q7op.onrender.com/) · [Portfolio](https://stephanesorho.github.io)
+[Live app](https://tennis-score-app.onrender.com/) · [Portfolio](https://stephanesorho.github.io)
 
 ![Scoreboard during a match](docs/screenshots/match-desktop.png)
 
