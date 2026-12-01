@@ -1,31 +1,59 @@
-# Project 3: Tennis Score App [deployment](https://tennis-score-app.onrender.com/)
+# Tennis Scoreboard
 
-## [Usability Study Report](https://docs.google.com/document/d/1Af3YKXUsz6LpSJlwvd_rjBlcDIbjodlz/edit?usp=sharing&ouid=111823684851826187074&rtpof=true&sd=true) | [Project Video](https://www.youtube.com/watch?v=ssaJ09h6N3c)
+Keep the score of a tennis match point by point, on a phone courtside or on a laptop.
 
-This website is an iteration on a prior version of a basic react application using primary web design concepts
+[Live app](https://tennis-score-app-q7op.onrender.com/) · [Portfolio](https://stephanesorho.github.io)
 
-### Design Elements
+![Scoreboard during a match](docs/screenshots/match-desktop.png)
 
-The iteration of the app was achieved using the following color palette:
+## Screenshots
 
-![Screen Shot 2022-12-12 at 6 43 14 PM](https://user-images.githubusercontent.com/97770592/207213473-db461c05-ccd7-4a52-9a24-0c9bea9ddab9.png)
+| Match on a phone | New match | Rules |
+| --- | --- | --- |
+| ![Match page on a phone](docs/screenshots/match-mobile.png) | ![New match form](docs/screenshots/new-match-mobile.png) | ![Rules page](docs/screenshots/rules-mobile.png) |
 
+![List of matches](docs/screenshots/scores-desktop.png)
 
-Elements of these color palette are visible throughout the application:
+## What it does
 
-### Scoreboard:
+- **Real tennis scoring.** Tap the point button of whoever won the rally. The app counts 0, 15, 30, 40, deuce and advantage, then games, sets (6 games with a 2-game lead), tiebreaks at 6–6 and the match (best of 3 or 5).
+- **Undo.** Steps back exactly one point, even across a game or set.
+- **Full CRUD with MongoDB.** Matches are created, read, updated (player names, score) and deleted through a REST API, and survive reloads and device changes.
+- **Any screen.** Mobile-first layout with large touch targets; on a phone held sideways the board and buttons share one screen.
 
-![Screen Shot 2022-12-12 at 6 42 24 PM](https://user-images.githubusercontent.com/97770592/207213501-61d0858e-3504-47ff-b0cd-faed918ba33f.png)
+## Stack
 
-### Rules:
+React 18 and React Router (built with Vite) · Node.js and Express · MongoDB (Atlas)
 
-![Screen Shot 2022-12-12 at 6 42 42 PM](https://user-images.githubusercontent.com/97770592/207213525-5bbf604f-f317-4591-afcd-aabb12579990.png)
+## API
 
-To maintain consistency, the content of the main pages application was justified to the center
+| Method | Route | Purpose |
+| --- | --- | --- |
+| GET | `/api/matches` | List matches |
+| POST | `/api/matches` | Create a match `{ playerA, playerB, bestOf }` |
+| GET | `/api/matches/:id` | Read one match with its computed score |
+| PATCH | `/api/matches/:id` | Rename players |
+| POST | `/api/matches/:id/points` | Add a point `{ winner: "A" \| "B" }` |
+| DELETE | `/api/matches/:id/points/last` | Undo the last point |
+| DELETE | `/api/matches/:id` | Delete a match |
 
-### Keyboard Accessibility:
+Only the ordered list of point winners is stored; the score is computed from it in `shared/score.js`, so undo is always exact.
 
-To navigate the fields and buttons in the application (MAC): 
+## Run locally
 
-Move forward: PRESS **TAB**
-Move backward: PRESS **Shift + TAB**
+```bash
+npm install          # also installs and builds the front end
+npm run dev          # API and built app on http://localhost:3001
+cd front && npm run dev   # optional: live-reload front end on http://localhost:5173
+npm test             # scoring and API tests
+```
+
+Set `MONGO_URL` to your MongoDB connection string. Without it the server uses a temporary in-memory store, handy for trying things out.
+
+## Deploy on Render
+
+Build command `npm install`, start command `npm start`, environment variable `MONGO_URL`.
+
+## Usability study
+
+[Report](https://docs.google.com/document/d/1Af3YKXUsz6LpSJlwvd_rjBlcDIbjodlz/edit?usp=sharing&ouid=111823684851826187074&rtpof=true&sd=true)
