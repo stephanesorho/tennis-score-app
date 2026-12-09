@@ -60,3 +60,27 @@ test("best of 5 needs 3 sets", () => {
   assert.equal(computeScore([...set("A"), ...set("A")], 5).winner, null);
   assert.equal(computeScore([...set("A"), ...set("A"), ...set("A")], 5).winner, "A");
 });
+
+test("the server changes every game, and every two points in a tiebreak", () => {
+  assert.equal(computeScore([]).server, null);                       // no first server chosen
+  assert.equal(computeScore([], 3, "A").server, "A");
+  assert.equal(computeScore(["B", "A"], 3, "A").server, "A");          // same game
+  assert.equal(computeScore(game("B"), 3, "A").server, "B");           // next game
+  assert.equal(computeScore([...game("B"), ...game("A")], 3, "B").server, "B");
+  let pts = [];
+  for (let i = 0; i < 6; i++) pts.push(...game("A"), ...game("B"));   // 6-6 after 12 games
+  const order = [];
+  for (let k = 0; k < 6; k++) order.push(computeScore([...pts, ...rep("A", k)], 3, "A").server);
+  assert.deepEqual(order, ["A", "B", "B", "A", "A", "B"]);              // 1 point, then every 2
+  // After the tiebreak (game 13), the other player serves the first game of the next set
+  const next = computeScore([...pts, ...rep("A", 7)], 3, "A");
+  assert.deepEqual(next.sets.length, 1);
+  assert.equal(next.server, "B");
+  assert.equal(computeScore([...pts, ...rep("A", 7)], 3, "B").server, "A");
+});
+
+test("no server once the match is over", () => {
+  const pts = Array(48).fill("A");
+  assert.equal(computeScore(pts, 3, "A").winner, "A");
+  assert.equal(computeScore(pts, 3, "A").server, null);
+});

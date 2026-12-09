@@ -3,7 +3,9 @@
 
 const LABELS = ["0", "15", "30", "40"];
 
-export function computeScore(points = [], bestOf = 3) {
+// firstServer ("A" or "B") is who served the first game. The server changes every game;
+// in a tiebreak the first server serves one point, then the players take turns every two points.
+export function computeScore(points = [], bestOf = 3, firstServer = null) {
   const setsToWin = Math.ceil(bestOf / 2);
   const sets = [];                 // finished sets: { a, b, tiebreak: { a, b } | null }
   const games = { a: 0, b: 0 };    // games in the current set
@@ -12,6 +14,7 @@ export function computeScore(points = [], bestOf = 3) {
   let tiebreak = false;
   let winner = null;
   let lastEvent = null;            // "game" | "set" | "match" for the latest point
+  let gamesPlayed = 0;             // every game of the match so far, tiebreaks included
 
   for (const p of points) {
     if (winner) break;
@@ -25,6 +28,7 @@ export function computeScore(points = [], bestOf = 3) {
       const tb = tiebreak ? { a: raw.a, b: raw.b } : null;
       raw.a = 0; raw.b = 0;
       games[side] += 1;
+      gamesPlayed += 1;
       lastEvent = "game";
 
       const setOver = tiebreak || (games[side] >= 6 && games[side] - games[other] >= 2);
@@ -52,5 +56,13 @@ export function computeScore(points = [], bestOf = 3) {
   }
   if (winner) { display = { a: "", b: "" }; call = winner === "A" ? "wonA" : "wonB"; }
 
-  return { bestOf, sets, games, points: display, raw, tiebreak, setsWon, winner, call, lastEvent };
+  let server = null;
+  if (firstServer && !winner) {
+    const other = (s) => (s === "A" ? "B" : "A");
+    const gameServer = gamesPlayed % 2 === 0 ? firstServer : other(firstServer);
+    const tbPoints = raw.a + raw.b;
+    server = tiebreak && Math.floor((tbPoints + 1) / 2) % 2 === 1 ? other(gameServer) : gameServer;
+  }
+
+  return { bestOf, sets, games, points: display, raw, tiebreak, setsWon, winner, call, lastEvent, server };
 }

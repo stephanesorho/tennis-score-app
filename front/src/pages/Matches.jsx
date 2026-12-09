@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, useSlowFlag } from "../api.js";
 import { ConfirmDialog, useUndo } from "../Undo.jsx";
+import ServeBall from "../ServeBall.jsx";
 
 export default function Matches() {
   const [matches, setMatches] = useState(null);
@@ -55,8 +56,12 @@ export default function Matches() {
             return (
               <div className="st-row" key={m.id}>
                 <div className="st-players">
-                  <span className={s.winner === "A" ? "won" : ""}>{m.playerA}</span>
-                  <span className={s.winner === "B" ? "won" : ""}>{m.playerB}</span>
+                  {[["A", m.playerA], ["B", m.playerB]].map(([side, name]) => (
+                    <span key={side} className={s.winner === side ? "won" : ""}>
+                      {name}
+                      {s.server === side && <ServeBall />}
+                    </span>
+                  ))}
                 </div>
                 <div className="st-sets" aria-label="Set scores">
                   {sets.length === 0 && !s.games.a && !s.games.b

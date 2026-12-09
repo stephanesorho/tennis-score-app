@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import { api, useSlowFlag } from "../api.js";
 import { ConfirmDialog, useUndo } from "../Undo.jsx";
+import ServeBall from "../ServeBall.jsx";
 import { computeScore } from "../../../shared/score.js";
 
 function callText(score, a, b) {
@@ -53,7 +54,7 @@ export default function MatchPage() {
     setNotice("");
     setMatch((m) => {
       const points = localChange(m.points);
-      return { ...m, points, pointsPlayed: points.length, score: computeScore(points, m.bestOf) };
+      return { ...m, points, pointsPlayed: points.length, score: computeScore(points, m.bestOf, m.firstServer) };
     });
     pending.current += 1;
     queue.current = queue.current
@@ -114,7 +115,10 @@ export default function MatchPage() {
   };
   const row = (side, name) => (
     <tr className={s.winner && s.winner.toLowerCase() === side ? "winner" : ""}>
-      <th scope="row" className="sb-name">{name}</th>
+      <th scope="row" className="sb-name">
+        {name}
+        {s.server && s.server.toLowerCase() === side && <ServeBall />}
+      </th>
       {Array.from({ length: setCols }, (_, i) => (
         <td key={i} className={i === s.sets.length ? "sb-current" : "sb-set"}>{cell(i, side)}</td>
       ))}

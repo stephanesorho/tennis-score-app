@@ -19,6 +19,8 @@ test("full CRUD cycle", async () => {
   assert.equal(r.status, 201);
   const id = r.body.id;
   assert.equal(r.body.playerA, "Ana");
+  assert.equal(r.body.firstServer, "A");
+  assert.equal(r.body.score.server, "A");
 
   r = await call("GET", "/matches");
   assert.equal(r.body.length, 1);
@@ -32,6 +34,11 @@ test("full CRUD cycle", async () => {
 
   r = await call("PATCH", `/matches/${id}`, { playerB: "Benoît" });
   assert.equal(r.body.playerB, "Benoît");
+
+  r = await call("PATCH", `/matches/${id}`, { firstServer: "B" });
+  assert.equal(r.body.score.server, "B");
+  assert.equal((await call("PATCH", `/matches/${id}`, { firstServer: "C" })).status, 400);
+  assert.equal((await call("POST", "/matches", { playerA: "A", playerB: "B", firstServer: "X" })).status, 400);
 
   r = await call("DELETE", `/matches/${id}`);
   assert.equal(r.status, 200);

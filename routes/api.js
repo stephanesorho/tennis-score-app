@@ -10,14 +10,16 @@ const serialize = (doc) => ({
   playerB: doc.playerB,
   bestOf: doc.bestOf,
   points: doc.points,
+  firstServer: doc.firstServer ?? null,
   pointsPlayed: doc.points.length,
   createdAt: doc.createdAt,
   updatedAt: doc.updatedAt,
-  score: computeScore(doc.points, doc.bestOf),
+  score: computeScore(doc.points, doc.bestOf, doc.firstServer),
 });
 
 const cleanName = (v) => (typeof v === "string" ? v.trim().replace(/\s+/g, " ") : "");
 const validName = (v) => v.length >= 1 && v.length <= 40;
+const validServer = (v) => v === "A" || v === "B";
 
 // A deleted match is kept for a few seconds so the user can undo the delete.
 const UNDO_SECONDS = 5;
@@ -37,14 +39,18 @@ router.post("/matches", h(async (req, res) => {
   const playerA = cleanName(req.body?.playerA);
   const playerB = cleanName(req.body?.playerB);
   const bestOf = Number(req.body?.bestOf ?? 3);
+  const firstServer = req.body?.firstServer ?? "A";
   if (!validName(playerA) || !validName(playerB)) {
     return res.status(400).json({ error: "Each player needs a name of 1 to 40 characters." });
   }
   if (![3, 5].includes(bestOf)) {
     return res.status(400).json({ error: "A match is played as best of 3 or best of 5 sets." });
   }
+  if (!validServer(firstServer)) {
+    return res.status(400).json({ error: "firstServer must be \"A\" or \"B\"." });
+  }
   const now = new Date();
-  const doc = await myDB.create({ playerA, playerB, bestOf, points: [], createdAt: now, updatedAt: now });
+  const doc = await myDB.create({ playerA, playerB, bestOf, firstServer, points: [], createdAt: now, updatedAt: now });
   res.status(201).json(serialize(doc));
 }));
 
@@ -55,9 +61,13 @@ router.get("/matches/:id", h(async (req, res) => {
   res.json(serialize(doc));
 }));
 
-// UPDATE player names
+// UPDATE player names or who served first
 router.patch("/matches/:id", h(async (req, res) => {
   const fields = {};
+  if (req.body?.firstServer !== undefined) {
+    if (!validServer(req.body.firstServer)) return res.status(400).json({ error: "firstServer must be \"A\" or \"B\"." });
+    fields.firstServer = req.body.firstServer;
+  }
   for (const key of ["playerA", "playerB"]) {
     if (req.body?.[key] !== undefined) {
       const v = cleanName(req.body[key]);

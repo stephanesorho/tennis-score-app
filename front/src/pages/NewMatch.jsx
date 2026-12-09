@@ -7,6 +7,7 @@ export default function NewMatch() {
   const [playerA, setA] = useState("");
   const [playerB, setB] = useState("");
   const [bestOf, setBestOf] = useState(3);
+  const [firstServer, setFirstServer] = useState("A");
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
 
@@ -18,7 +19,7 @@ export default function NewMatch() {
     setErrors(errs);
     if (Object.keys(errs).length) return;
     setSaving(true);
-    try { const m = await api.create({ playerA, playerB, bestOf }); nav(`/match/${m.id}`); }
+    try { const m = await api.create({ playerA, playerB, bestOf, firstServer }); nav(`/match/${m.id}`); }
     catch (err) { setErrors({ form: err.message }); setSaving(false); }
   };
 
@@ -42,6 +43,15 @@ export default function NewMatch() {
             <label key={n} className={bestOf === n ? "on" : ""}>
               <input type="radio" name="bestOf" checked={bestOf === n} onChange={() => setBestOf(n)} />
               Best of {n} sets
+            </label>
+          ))}
+        </fieldset>
+        <fieldset className="segmented">
+          <legend className="label">Serves first</legend>
+          {[["A", playerA.trim() || "Player 1"], ["B", playerB.trim() || "Player 2"]].map(([side, name]) => (
+            <label key={side} className={firstServer === side ? "on" : ""}>
+              <input type="radio" name="firstServer" checked={firstServer === side} onChange={() => setFirstServer(side)} />
+              <span className="seg-name">{name}</span>
             </label>
           ))}
         </fieldset>

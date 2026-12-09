@@ -96,7 +96,8 @@ h1 {
 .st-row:first-of-type, .st-head + .st-row { border-top: 0; }
 .st-players { display: grid; gap: .15rem; min-width: 0; font: 400 clamp(1.25rem, 5.4vw, 2.3rem)/1.1 var(--score); color: var(--yellow); }
 .st-players span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.st-players .won::after { content: ""; display: inline-block; width: .45em; height: .45em; margin-left: .35em; border-radius: 50%; background: var(--yellow); vertical-align: middle; }
+/* The winner gets a check mark drawn in dots, like the scoreboard font (the yellow ball means "serving") */
+.st-players .won::after, tr.winner .sb-name::after { content: ""; display: inline-block; width: .55em; height: .42em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 6' fill='%23e5f367'%3E%3Ccircle cx='0.5' cy='3.5' r='.4'/%3E%3Ccircle cx='1.5' cy='4.5' r='.4'/%3E%3Ccircle cx='2.5' cy='5.5' r='.4'/%3E%3Ccircle cx='3.5' cy='4.5' r='.4'/%3E%3Ccircle cx='4.5' cy='3.5' r='.4'/%3E%3Ccircle cx='5.5' cy='2.5' r='.4'/%3E%3Ccircle cx='6.5' cy='1.5' r='.4'/%3E%3Ccircle cx='7.5' cy='0.5' r='.4'/%3E%3Ccircle cx='0.5' cy='2.5' r='.4'/%3E%3Ccircle cx='1.5' cy='3.5' r='.4'/%3E%3Ccircle cx='2.5' cy='4.5' r='.4'/%3E%3Ccircle cx='3.5' cy='3.5' r='.4'/%3E%3Ccircle cx='4.5' cy='2.5' r='.4'/%3E%3Ccircle cx='5.5' cy='1.5' r='.4'/%3E%3Ccircle cx='6.5' cy='0.5' r='.4'/%3E%3C/svg%3E") center / contain no-repeat; margin-left: .3em; vertical-align: .12em; }
 .st-sets { display: flex; flex-wrap: wrap; gap: .35rem; justify-content: flex-end; align-items: center; }
 .chip { display: grid; place-items: center; min-width: 3.2rem; padding: .35rem .5rem; background: var(--black); color: var(--yellow); font: 400 1.5rem/1 var(--score); border-radius: 6px; word-spacing: .2em; }
 .chip-live { box-shadow: inset 0 0 0 2px var(--yellow); }
@@ -111,6 +112,11 @@ h1 {
   .st-status { grid-area: status; } .st-actions { grid-area: actions; }
   .st-actions .btn { min-height: 2.5rem; padding: 0 .8rem; font-size: .85rem; }
 }
+/* Small phones: set scores go under the names, so long names and 3 sets both fit */
+@media (max-width: 30rem) {
+  .st-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "players players" "sets sets" "status actions"; }
+  .st-sets { justify-content: flex-start; }
+}
 .st-empty { margin: 0; padding: 1.5rem 1rem; text-align: center; font-weight: 700; text-transform: uppercase; color: var(--black); }
 
 /* Match page scoreboard */
@@ -124,7 +130,6 @@ h1 {
 .scoreboard tbody th, .scoreboard tbody td { padding: .5rem .4rem; border-top: 3px solid var(--black); }
 .scoreboard tbody tr:first-child th, .scoreboard tbody tr:first-child td { border-top: 0; }
 .sb-name { text-align: left; padding-left: .9rem !important; font: 400 clamp(1.7rem, 7vw, 2.8rem)/1 var(--score); color: var(--yellow); max-width: 8em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-tr.winner .sb-name::after { content: ""; display: inline-block; width: .4em; height: .4em; margin-left: .3em; border-radius: 50%; background: var(--yellow); vertical-align: middle; }
 .sb-set, .sb-current { width: 2.6em; font: 400 clamp(1.6rem, 6.5vw, 2.6rem)/1 var(--score); color: var(--yellow); background: var(--black); border-left: 3px solid var(--green); }
 .sb-set { opacity: .7; }
 .sb-set sup { font-size: .5em; margin-left: .05em; }
@@ -204,6 +209,37 @@ h2.bar { margin: 1.75rem 0 0; padding: .45rem 1.5rem .45rem 1rem; color: var(--w
   .edit { grid-area: edit; }
   .footer { margin-top: 1.25rem; }
 }
+/* Serve indicator: the ball sits next to the player who is serving */
+.serve-ball { display: inline-block; vertical-align: middle; }
+.st-players .serve-ball { margin-left: .4em; width: .5em; height: .5em; vertical-align: .1em; }
+.sb-name .serve-ball { position: absolute; right: .4rem; top: 50%; width: .85rem; height: .85rem; margin-top: -.425rem; }
+/* On the scoreboard the ball has its own spot after the name, lined up in both rows, like TV scoreboards */
+.sb-name { position: relative; padding-right: 1.5rem !important; }
+/* Phones and small tablets: the name column takes the room left, and long names end with an ellipsis */
+@media (max-width: 44rem) { .sb-name { width: 100%; max-width: 0 !important; } }
+/* Bigger screens: the ball follows the name directly */
+@media (min-width: 44.01rem) {
+  .sb-name { padding-right: .9rem !important; }
+  .sb-name .serve-ball { position: static; margin: 0 0 0 .5rem; width: .4em; height: .4em; vertical-align: .15em; }
+}
+.sb-set, .sb-current { width: 2em !important; }
+.sb-points { width: 2.4em !important; }
+/* Small phones: slightly smaller scoreboard text so full names fit */
+@media (max-width: 30rem) {
+  .sb-name { font-size: 5vw; padding-left: .6rem !important; padding-right: 1.25rem !important; }
+  tr.winner .sb-name { padding-right: .4rem !important; }
+  .sb-set, .sb-current { font-size: 5vw; }
+  .sb-points { font-size: 6.2vw; }
+  .sb-name .serve-ball { right: .3rem; width: .75rem; height: .75rem; margin-top: -.375rem; }
+}
+@media (max-width: 23rem) {
+  .sb-name { font-size: 4.2vw; padding-left: .45rem !important; padding-right: 1rem !important; }
+  .sb-name .serve-ball { right: .2rem; width: .65rem; height: .65rem; margin-top: -.325rem; }
+  .sb-set, .sb-current { font-size: 4.6vw; width: 1.7em !important; }
+  .sb-points { font-size: 5.8vw; width: 2.2em !important; }
+}
+.seg-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; padding: 0 .5rem; }
+
 /* Delete confirmation */
 .confirm { padding: 0; border: 0; background: transparent; width: min(26rem, calc(100% - 2rem)); }
 .confirm::backdrop { background: rgba(8, 6, 64, .6); }
