@@ -36,6 +36,7 @@ React 18 and React Router (built with Vite) · Node.js and Express · MongoDB (A
 | POST | `/api/matches/:id/points` | Add a point `{ winner: "A" \| "B" }` |
 | DELETE | `/api/matches/:id/points/last` | Undo the last point |
 | DELETE | `/api/matches/:id` | Delete a match |
+| GET | `/api/health` | Check that the server and database respond |
 
 Only the ordered list of point winners is stored; the score is computed from it in `shared/score.js`, so undo is always exact.
 
@@ -56,4 +57,4 @@ Build command `npm install`, start command `npm start`, environment variable `MO
 
 ## Usability study
 
-[Report](https://docs.google.com/document/d/1Af3YKXUsz6LpSJlwvd_rjBlcDIbjodlz/edit?usp=sharing&ouid=111823684851826187074&rtpof=true&sd=true)
+[Report](https://docs.google.com/document/d/1Af3YKXUsz6LpSJlwvd_rjBlcDIbjodlz/edit?usp=sharing)
