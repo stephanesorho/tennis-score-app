@@ -6,7 +6,7 @@ Keep the score of a tennis match point by point, on a phone, a tablet or a compu
 
 [Live app](https://tennis-score-app.onrender.com/) · [Portfolio](https://stephanesorho.github.io)
 
-![Scoreboard during a match](docs/screenshots/match-desktop.png)
+![The scoreboard on a computer and on a phone](docs/screenshots/final-design.webp)
 
 ## Screenshots
 
