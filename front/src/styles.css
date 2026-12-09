@@ -33,9 +33,16 @@ body {
 /* The court illustration stays put while the page scrolls (works on iOS too). */
 body::before {
   content: ""; position: fixed; inset: 0; z-index: -1;
-  background: linear-gradient(rgba(8, 6, 64, .18), rgba(8, 6, 64, .32)), url("./assets/court-960.webp") center / cover no-repeat;
+  background: linear-gradient(rgba(8, 6, 64, .18), rgba(8, 6, 64, .32)), url("./assets/court-portrait.webp") center / cover no-repeat;
+}
+/* Screens wider than tall get the whole drawing; upright ones get its sharp middle part */
+@media (orientation: landscape) {
+  body::before { background-image: linear-gradient(rgba(8, 6, 64, .18), rgba(8, 6, 64, .32)), url("./assets/court.webp"); }
 }
 @media (min-width: 60rem) {
+  body::before { background-image: linear-gradient(rgba(8, 6, 64, .12), rgba(8, 6, 64, .28)), url("./assets/court-portrait.webp"); }
+}
+@media (min-width: 60rem) and (orientation: landscape) {
   body::before { background-image: linear-gradient(rgba(8, 6, 64, .12), rgba(8, 6, 64, .28)), url("./assets/court.webp"); }
 }
 #root { display: contents; }
