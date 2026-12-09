@@ -174,9 +174,9 @@ h1 {
 .loading { color: var(--white); text-align: center; font-weight: 700; text-shadow: 0 1px 6px rgba(0,0,0,.4); }
 .edit { margin-top: 1rem; }
 
-/* Rules page: navy bars with a rounded right end, white text blocks */
+/* Rules page: navy bars with a rounded right end, see-through white text blocks */
 h2.bar { margin: 1.75rem 0 0; padding: .45rem 1.5rem .45rem 1rem; color: var(--white); background: var(--navy); border-radius: 0 999px 999px 0; text-align: left; font-size: 1.2rem; }
-.rule-text { margin: .6rem 0 0; padding: .9rem 1rem; background: var(--white); color: var(--black); font-weight: 700; border-radius: 0 var(--radius) var(--radius) 0; line-height: 1.55; }
+.rule-text { margin: .6rem 0 0; padding: .9rem 1rem; background: rgba(255, 255, 255, .8); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: var(--black); font-weight: 700; border-radius: 0 var(--radius) var(--radius) 0; line-height: 1.55; }
 .narrow > .btn { margin-top: 1.5rem; }
 
 /* Tablet and up: the scores list becomes a real table */
