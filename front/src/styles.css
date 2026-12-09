@@ -265,3 +265,25 @@ h2.bar { margin: 1.75rem 0 0; padding: .45rem 1.5rem .45rem 1rem; color: var(--w
 
 @media (prefers-reduced-motion: reduce) { .btn, .pad { transition: none; } .undo-timer { animation: none; } }
 .btn-lg.undo { width: 100%; }
+
+/* Phones (upright or sideways), 4 or 5 sets: each name gets its own full-width line, with that player's scores just below */
+@media (max-width: 44rem), (orientation: landscape) and (max-height: 32rem) {
+  .scoreboard table.many-sets, .many-sets thead, .many-sets tbody { display: block; }
+  .many-sets tr { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)) minmax(0, 1.3fr); }
+  .many-sets thead th:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .many-sets .sb-name { grid-column: 1 / -1; width: auto; max-width: none !important; font-size: clamp(1.3rem, 6.5vw, 2rem); padding: .5rem 2rem .45rem .9rem !important; }
+  .many-sets .sb-name .serve-ball { right: .75rem; }
+  .many-sets tbody td { border-top: 0; width: auto !important; padding: .45rem .2rem; }
+}
+@media (max-width: 23rem) {
+  .many-sets .sb-name { font-size: 5.2vw; padding-left: .6rem !important; padding-right: 1.6rem !important; }
+  .many-sets .sb-name .serve-ball { right: .55rem; }
+}
+/* Bigger screens, 4 or 5 sets: slightly smaller names so long ones still fit */
+@media (min-width: 44.01rem) {
+  .many-sets .sb-name { max-width: none; font-size: clamp(1.6rem, 3.4vw, 2.4rem); }
+}
+/* Phones held sideways, 4 or 5 sets: the board only has part of the width, so names scale with it */
+@media (orientation: landscape) and (max-height: 32rem) {
+  .many-sets .sb-name { font-size: 3.3vw; }
+}

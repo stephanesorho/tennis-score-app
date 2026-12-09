@@ -134,7 +134,7 @@ export default function MatchPage() {
       </div>
 
       <div className="scoreboard" role="region" aria-label="Scoreboard">
-        <table>
+        <table className={setCols >= 4 ? "many-sets" : undefined} style={{ "--cols": setCols }}>
           <thead>
             <tr>
               <th scope="col">Players</th>
