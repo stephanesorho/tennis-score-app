@@ -1,5 +1,7 @@
 # Tennis Scoreboard
 
+[![Tests](https://github.com/stephanesorho/tennis-score-app/actions/workflows/tests.yml/badge.svg)](https://github.com/stephanesorho/tennis-score-app/actions/workflows/tests.yml)
+
 Keep the score of a tennis match point by point, on a phone, a tablet or a computer.
 
 [Live app](https://tennis-score-app.onrender.com/) · [Portfolio](https://stephanesorho.github.io)
