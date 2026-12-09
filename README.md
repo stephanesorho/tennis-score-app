@@ -1,6 +1,6 @@
 # Tennis Scoreboard
 
-Keep the score of a tennis match point by point, on a phone courtside or on a laptop.
+Keep the score of a tennis match point by point, on a phone, a tablet or a computer.
 
 [Live app](https://tennis-score-app.onrender.com/) · [Portfolio](https://stephanesorho.github.io)
 
@@ -19,7 +19,7 @@ Keep the score of a tennis match point by point, on a phone courtside or on a la
 - **Real tennis scoring.** Tap the point button of whoever won the rally. The app counts 0, 15, 30, 40, deuce and advantage, then games, sets (6 games with a 2-game lead), tiebreaks at 6–6 and the match (best of 3 or 5).
 - **Undo.** Steps back exactly one point, even across a game or set.
 - **Full CRUD with MongoDB.** Matches are created, read, updated (player names, score) and deleted through a REST API, and survive reloads and device changes.
-- **Any screen.** Mobile-first layout with large touch targets; on a phone held sideways the board and buttons share one screen.
+- **Any screen.** The layout adapts to phones, tablets and computers, with large buttons that are easy to tap.
 
 ## Stack
 
