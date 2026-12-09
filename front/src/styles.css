@@ -204,5 +204,28 @@ h2.bar { margin: 1.75rem 0 0; padding: .45rem 1.5rem .45rem 1rem; color: var(--w
   .edit { grid-area: edit; }
   .footer { margin-top: 1.25rem; }
 }
-@media (prefers-reduced-motion: reduce) { .btn, .pad { transition: none; } }
+/* Delete confirmation */
+.confirm { padding: 0; border: 0; background: transparent; width: min(26rem, calc(100% - 2rem)); }
+.confirm::backdrop { background: rgba(8, 6, 64, .6); }
+.confirm-box { background: var(--white); border: 4px solid var(--black); border-radius: var(--radius); padding: 1.25rem; }
+.confirm h2 { margin: 0 0 .5rem; font-size: 1.25rem; text-transform: uppercase; }
+.confirm p { margin: 0 0 1.25rem; font-weight: 700; }
+.confirm-actions { display: flex; gap: .75rem; justify-content: flex-end; flex-wrap: wrap; }
+
+/* Undo bar after a delete */
+.btn-yellow { background: var(--yellow); color: var(--black); }
+.btn-yellow:hover:not(:disabled) { background: #d4e24f; }
+.undo-bar-slot { position: fixed; left: 0; right: 0; bottom: calc(1rem + env(safe-area-inset-bottom)); z-index: 20; display: flex; justify-content: center; padding: 0 1rem; pointer-events: none; }
+.undo-bar {
+  position: relative; overflow: hidden; pointer-events: auto;
+  display: flex; align-items: center; gap: 1rem; min-height: 3.25rem; padding: .5rem .5rem .5rem 1.1rem;
+  background: var(--black); color: var(--yellow); border-radius: var(--radius);
+  font-weight: 700; text-transform: uppercase; letter-spacing: .03em; box-shadow: 0 6px 24px rgba(0, 0, 0, .35);
+}
+.undo-bar:not(:has(.btn)) { padding-right: 1.1rem; }
+.undo-bar .btn { min-height: 2.4rem; padding: 0 1rem; }
+.undo-timer { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: var(--yellow); transform-origin: left; animation: undo-timer linear forwards; }
+@keyframes undo-timer { to { transform: scaleX(0); } }
+
+@media (prefers-reduced-motion: reduce) { .btn, .pad { transition: none; } .undo-timer { animation: none; } }
 .btn-lg.undo { width: 100%; }

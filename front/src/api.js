@@ -27,6 +27,7 @@ export const api = {
   point: (id, winner) => request("POST", `/matches/${id}/points`, { winner }),
   undo: (id) => request("DELETE", `/matches/${id}/points/last`),
   remove: (id) => request("DELETE", `/matches/${id}`),
+  restore: (id) => request("POST", `/matches/${id}/restore`),
 };
 
 // Free hosting sleeps when idle: tell the user after a short wait.

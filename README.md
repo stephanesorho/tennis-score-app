@@ -18,6 +18,7 @@ Keep the score of a tennis match point by point, on a phone, a tablet or a compu
 
 - **Real tennis scoring.** Tap the point button of whoever won the rally. The app counts 0, 15, 30, 40, deuce and advantage, then games, sets (6 games with a 2-game lead), tiebreaks at 6–6 and the match (best of 3 or 5).
 - **Undo.** Steps back exactly one point, even across a game or set.
+- **Safe delete.** Deleting a match asks for confirmation first, then offers Undo for 5 seconds.
 - **Full CRUD with MongoDB.** Matches are created, read, updated (player names, score) and deleted through a REST API, and survive reloads and device changes.
 - **Any screen.** The layout adapts to phones, tablets and computers, with large buttons that are easy to tap.
 
@@ -35,7 +36,8 @@ React 18 and React Router (built with Vite) · Node.js and Express · MongoDB (A
 | PATCH | `/api/matches/:id` | Rename players |
 | POST | `/api/matches/:id/points` | Add a point `{ winner: "A" \| "B" }` |
 | DELETE | `/api/matches/:id/points/last` | Undo the last point |
-| DELETE | `/api/matches/:id` | Delete a match |
+| DELETE | `/api/matches/:id` | Delete a match (can be undone for a few seconds) |
+| POST | `/api/matches/:id/restore` | Undo a delete |
 | GET | `/api/health` | Check that the server and database respond |
 
 Only the ordered list of point winners is stored; the score is computed from it in `shared/score.js`, so undo is always exact.

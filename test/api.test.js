@@ -34,9 +34,19 @@ test("full CRUD cycle", async () => {
   assert.equal(r.body.playerB, "Benoît");
 
   r = await call("DELETE", `/matches/${id}`);
-  assert.equal(r.status, 204);
+  assert.equal(r.status, 200);
+  assert.equal(r.body.undoSeconds, 5);
   r = await call("GET", `/matches/${id}`);
   assert.equal(r.status, 404);
+
+  // Undo the delete: the match comes back with its score
+  r = await call("POST", `/matches/${id}/restore`);
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.body.score.points, { a: "30", b: "0" });
+  assert.equal((await call("GET", `/matches/${id}`)).status, 200);
+  assert.equal((await call("POST", `/matches/${id}/restore`)).status, 410);
+
+  await call("DELETE", `/matches/${id}`);
 });
 
 test("validation and match end", async () => {

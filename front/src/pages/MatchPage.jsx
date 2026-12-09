@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import { api, useSlowFlag } from "../api.js";
+import { ConfirmDialog, useUndo } from "../Undo.jsx";
 import { computeScore } from "../../../shared/score.js";
 
 function callText(score, a, b) {
@@ -29,6 +30,8 @@ export default function MatchPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [editing, setEditing] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const showUndo = useUndo();
   const queue = useRef(Promise.resolve());          // keeps taps in order
   const pending = useRef(0);
   const slow = useSlowFlag(match === null && !error);
@@ -73,8 +76,17 @@ export default function MatchPage() {
   };
 
   const remove = async () => {
-    if (!window.confirm(`Delete the match ${match.playerA} vs ${match.playerB}? This can’t be undone.`)) return;
-    try { await api.remove(id); nav("/"); } catch (e) { setNotice(e.message); }
+    setConfirming(false);
+    try {
+      const { undoSeconds } = await api.remove(id);
+      showUndo({
+        message: "Match deleted",
+        seconds: undoSeconds,
+        // Undo brings the user back to the match
+        onUndo: async () => { await api.restore(id); nav(`/match/${id}`); },
+      });
+      nav("/");
+    } catch (e) { setNotice(e.message); }
   };
 
   if (error) {
@@ -152,10 +164,19 @@ export default function MatchPage() {
 
       <div className="match-tools">
         <button className="btn btn-navy" onClick={() => setEditing((v) => !v)} aria-expanded={editing}>Edit players</button>
-        <button className="btn btn-red" onClick={remove}>Delete match</button>
+        <button className="btn btn-red" onClick={() => setConfirming(true)}>Delete match</button>
       </div>
 
       {editing && <EditNames match={match} onSaved={(m) => { setMatch(m); setEditing(false); }} />}
+
+      {confirming && (
+        <ConfirmDialog
+          title="Delete this match?"
+          text={`${match.playerA} vs ${match.playerB} and its whole score will be deleted.`}
+          onConfirm={remove}
+          onCancel={() => setConfirming(false)}
+        />
+      )}
     </section>
   );
 }

@@ -55,11 +55,15 @@ function mongoStore(url) {
         { returnDocument: "after" }
       );
     },
+    // Returns the deleted match, so it can be put back with restore()
     async remove(id) {
       const _id = toId(id);
-      if (!_id) return false;
-      const res = await (await col()).deleteOne({ _id });
-      return res.deletedCount === 1;
+      if (!_id) return null;
+      return (await col()).findOneAndDelete({ _id });
+    },
+    async restore(doc) {
+      await (await col()).insertOne(doc);
+      return doc;
     },
     async ping() {
       await (await col()).estimatedDocumentCount();
@@ -100,7 +104,15 @@ function memoryStore() {
       d.points.pop(); d.updatedAt = new Date();
       return copy(d);
     },
-    async remove(id) { return docs.delete(id); },
+    async remove(id) {
+      const d = docs.get(id);
+      docs.delete(id);
+      return copy(d);
+    },
+    async restore(doc) {
+      docs.set(doc._id, copy(doc));
+      return copy(doc);
+    },
     async ping() {},
   };
 }

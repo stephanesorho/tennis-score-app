@@ -1,19 +1,29 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, useSlowFlag } from "../api.js";
+import { ConfirmDialog, useUndo } from "../Undo.jsx";
 
 export default function Matches() {
   const [matches, setMatches] = useState(null);
   const [error, setError] = useState("");
+  const [confirming, setConfirming] = useState(null); // match waiting for confirmation
   const slow = useSlowFlag(matches === null && !error);
+  const showUndo = useUndo();
 
   const load = () => { setError(""); api.list().then(setMatches).catch((e) => setError(e.message)); };
   useEffect(load, []);
 
   const remove = async (m) => {
-    if (!window.confirm(`Delete the match ${m.playerA} vs ${m.playerB}? This can’t be undone.`)) return;
-    try { await api.remove(m.id); setMatches((all) => all.filter((x) => x.id !== m.id)); }
-    catch (e) { setError(e.message); }
+    setConfirming(null);
+    try {
+      const { undoSeconds } = await api.remove(m.id);
+      setMatches((all) => all.filter((x) => x.id !== m.id));
+      showUndo({
+        message: "Match deleted",
+        seconds: undoSeconds,
+        onUndo: async () => { await api.restore(m.id); load(); },
+      });
+    } catch (e) { setError(e.message); }
   };
 
   return (
@@ -59,7 +69,7 @@ export default function Matches() {
                 </div>
                 <div className="st-actions">
                   <Link className="btn btn-navy" to={`/match/${m.id}`}>{s.winner ? "View" : "Score"}</Link>
-                  <button className="btn btn-red" onClick={() => remove(m)}>Delete</button>
+                  <button className="btn btn-red" onClick={() => setConfirming(m)}>Delete</button>
                 </div>
               </div>
             );
@@ -68,6 +78,15 @@ export default function Matches() {
       )}
 
       <Link className="btn btn-navy btn-lg" to="/new">Add match</Link>
+
+      {confirming && (
+        <ConfirmDialog
+          title="Delete this match?"
+          text={`${confirming.playerA} vs ${confirming.playerB} and its whole score will be deleted.`}
+          onConfirm={() => remove(confirming)}
+          onCancel={() => setConfirming(null)}
+        />
+      )}
     </section>
   );
 }

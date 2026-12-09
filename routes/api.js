@@ -19,6 +19,11 @@ const serialize = (doc) => ({
 const cleanName = (v) => (typeof v === "string" ? v.trim().replace(/\s+/g, " ") : "");
 const validName = (v) => v.length >= 1 && v.length <= 40;
 
+// A deleted match is kept for a few seconds so the user can undo the delete.
+const UNDO_SECONDS = 5;
+const KEEP_MS = (UNDO_SECONDS + 3) * 1000; // a little longer than the Undo button shows, for slow connections
+const recentlyDeleted = new Map(); // id -> deleted match
+
 // Wraps async handlers so errors reach the error middleware.
 const h = (fn) => (req, res, next) => fn(req, res, next).catch(next);
 
@@ -91,11 +96,22 @@ router.delete("/matches/:id/points/last", h(async (req, res) => {
   res.status(409).json({ error: "No point to undo yet.", match: serialize(exists) });
 }));
 
-// DELETE
+// DELETE (can be undone for a few seconds)
 router.delete("/matches/:id", h(async (req, res) => {
-  const ok = await myDB.remove(req.params.id);
-  if (!ok) return res.status(404).json({ error: "This match does not exist or was deleted." });
-  res.status(204).end();
+  const doc = await myDB.remove(req.params.id);
+  if (!doc) return res.status(404).json({ error: "This match does not exist or was deleted." });
+  const id = String(doc._id);
+  recentlyDeleted.set(id, doc);
+  setTimeout(() => recentlyDeleted.delete(id), KEEP_MS).unref();
+  res.json({ undoSeconds: UNDO_SECONDS });
+}));
+
+// Undo a delete
+router.post("/matches/:id/restore", h(async (req, res) => {
+  const doc = recentlyDeleted.get(req.params.id);
+  if (!doc) return res.status(410).json({ error: "Too late to undo: the match was deleted for good." });
+  recentlyDeleted.delete(req.params.id);
+  res.json(serialize(await myDB.restore(doc)));
 }));
 
 router.get("/health", h(async (req, res) => {
